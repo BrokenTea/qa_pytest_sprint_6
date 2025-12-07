@@ -28,6 +28,9 @@ class OrderPage(BasePage):
     
     # Локаторы для сообщения об успехе
     SUCCESS_MESSAGE = (By.CLASS_NAME, "Order_ModalHeader")
+    
+    # Локатор для модального окна успеха
+    SUCCESS_MODAL = (By.CLASS_NAME, "Order_Modal")
 
     @allure.step("Заполнить первую страницу заказа")
     def fill_first_step(self, name, last_name, address, phone):
@@ -75,3 +78,7 @@ class OrderPage(BasePage):
     @allure.step("Получить сообщение об успешном заказе")
     def get_success_message(self):
         return self.find_element(self.SUCCESS_MESSAGE).text
+    
+    @allure.step("Дождаться отображения модального окна успеха")
+    def wait_for_success_modal(self, timeout=10):
+        return self.wait_for_element(self.SUCCESS_MODAL, timeout)

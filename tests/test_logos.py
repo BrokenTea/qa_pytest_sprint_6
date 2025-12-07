@@ -1,36 +1,37 @@
 import pytest
-import time
+import allure
+from data.test_data import TestData
+from page_objects.main_page import MainPage
 
 class TestLogos:
-    def test_scooter_logo_redirects_to_main_page(self, main_page):
+    @allure.title("Тест: клик на логотип Самоката возвращает на главную страницу")
+    def test_scooter_logo_redirects_to_main_page(self, driver):
+        main_page = MainPage(driver)
         main_page.go_to_site()
         
-        # Переходим на страницу заказа
+        # Переходим на страницу заказа через кнопку в хедере
         main_page.click_header_order_button()
         
         # Кликаем на логотип Самоката
         main_page.click_scooter_logo()
         
         # Проверяем, что вернулись на главную страницу
-        assert main_page.driver.current_url == main_page.base_url
-
-    def test_yandex_logo_opens_dzen(self, main_page):
-        main_page.go_to_site()
+        main_page.wait_for_url_to_be(main_page.base_url)
+        assert main_page.get_current_url() == main_page.base_url
         
-        # Сохраняем текущее окно
-        original_window = main_page.driver.current_window_handle
+    @allure.title("Тест: клик на логотип Яндекса открывает Дзен")
+    def test_yandex_logo_opens_dzen(self, driver):
+        main_page = MainPage(driver)
+        main_page.go_to_site()
         
         # Кликаем на логотип Яндекса
         main_page.click_yandex_logo()
         
         # Переключаемся на новое окно
         main_page.switch_to_new_window()
-        time.sleep(2)
+        
+        # Ожидаем URL Дзена
+        main_page.wait_for_url_contains(TestData.DZEN_URL)
         
         # Проверяем, что открылась страница Дзена
-        current_url = main_page.driver.current_url
-        assert "dzen.ru" in current_url or "yandex.ru" in current_url
-        
-        # Закрываем новое окно и возвращаемся к исходному
-        main_page.driver.close()
-        main_page.driver.switch_to.window(original_window)
+        assert main_page.is_current_url_contains(TestData.DZEN_URL)

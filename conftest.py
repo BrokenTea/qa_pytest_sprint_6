@@ -10,9 +10,6 @@ import os
 # Добавляем корневую директорию проекта в Python path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from page_objects.main_page import MainPage
-from page_objects.order_page import OrderPage
-
 @pytest.fixture(scope='function')
 def driver():
     firefox_options = FirefoxOptions()
@@ -24,13 +21,3 @@ def driver():
     yield driver
     
     driver.quit()
-
-@pytest.fixture
-def main_page(driver):
-    """Фикстура для главной страницы"""
-    return MainPage(driver)
-
-@pytest.fixture
-def order_page(driver):
-    """Фикстура для страницы заказа"""
-    return OrderPage(driver)

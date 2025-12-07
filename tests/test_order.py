@@ -1,15 +1,17 @@
 import pytest
+import allure
+from data.test_data import TestData
+from page_objects.main_page import MainPage
+from page_objects.order_page import OrderPage
 
 class TestOrder:
-    ORDER_DATA = [
-        ("Иван", "Петров", "ул. Тестовая 1", "89991112233", "01.12.2024", "Тестовый комментарий"),
-        ("Мария", "Сидорова", "пр. Примерный 2", "89994445566", "05.12.2024", "Другой комментарий")
-    ]
-
-    @pytest.mark.parametrize('name, last_name, address, phone, date, comment', [ORDER_DATA[0]])
-    def test_order_via_header_button(self, main_page, order_page, name, last_name, address, phone, date, comment):
-        main_page.go_to_site()
+    @allure.title("Тест оформления заказа через кнопку в хедере")
+    @pytest.mark.parametrize('name, last_name, address, phone, date, comment', [TestData.ORDER_TEST_CASES[0]])
+    def test_order_via_header_button(self, driver, name, last_name, address, phone, date, comment):
+        main_page = MainPage(driver)
+        order_page = OrderPage(driver)
         
+        main_page.go_to_site()
         main_page.click_header_order_button()
         
         # Заполняем первую страницу
@@ -21,14 +23,19 @@ class TestOrder:
         # Подтверждаем заказ в модальном окне
         order_page.confirm_order()
         
-        # Проверяем сообщение об успехе
-        success_text = order_page.get_success_message()
-        assert "Заказ оформлен" in success_text
-
-    @pytest.mark.parametrize('name, last_name, address, phone, date, comment', [ORDER_DATA[1]])
-    def test_order_via_footer_button(self, main_page, order_page, name, last_name, address, phone, date, comment):
-        main_page.go_to_site()
+        # Дожидаемся появления модального окна успеха
+        order_page.wait_for_success_modal()
         
+        # Проверяем сообщение об успехе
+        assert "Заказ оформлен" in order_page.get_success_message()
+
+    @allure.title("Тест оформления заказа через кнопку в футере")
+    @pytest.mark.parametrize('name, last_name, address, phone, date, comment', [TestData.ORDER_TEST_CASES[1]])
+    def test_order_via_footer_button(self, driver, name, last_name, address, phone, date, comment):
+        main_page = MainPage(driver)
+        order_page = OrderPage(driver)
+        
+        main_page.go_to_site()
         main_page.click_footer_order_button()
         
         # Заполняем первую страницу
@@ -40,6 +47,8 @@ class TestOrder:
         # Подтверждаем заказ в модальном окне
         order_page.confirm_order()
         
+        # Дожидаемся появления модального окна успеха
+        order_page.wait_for_success_modal()
+        
         # Проверяем сообщение об успехе
-        success_text = order_page.get_success_message()
-        assert "Заказ оформлен" in success_text
+        assert "Заказ оформлен" in order_page.get_success_message()
